@@ -7,6 +7,7 @@ import {
   userAccountLogin,
   googleLogin,
   userAccountForgotPassword,
+  resetPassword,
   requestPhoneChangeCode,
   verifyPhoneChange,
   updateUsername,
@@ -14,8 +15,9 @@ import {
   fetchUserPinStatus,
   requestPinReset,
   resetUserPin,
+  fetchBusinessStatus,
 } from "./authActions";
-import type { StateType } from "./authTypes";
+import type { BusinessStatusType, StateType } from "./authTypes";
 import { getUserFromStorage } from "../../utils";
 
 const initialState: StateType = {
@@ -42,6 +44,9 @@ const initialState: StateType = {
   forgotPasswordLoading: false,
   forgotPasswordSuccess: null,
   forgotPasswordError: "",
+  resetPasswordLoading: false,
+  resetPasswordSuccess: false,
+  resetPasswordError: "",
   phoneChange: null,
   phoneCodeLoading: false,
   phoneCodeError: "",
@@ -59,6 +64,10 @@ const initialState: StateType = {
   requestPinResetError: "",
   resetPinLoading: false,
   resetPinError: "",
+  businessStatus: null,
+  businessStatusLoading: false,
+  businessStatusLoaded: false,
+  businessStatusError: "",
 };
 
 const authSlice = createSlice({
@@ -78,6 +87,11 @@ const authSlice = createSlice({
     },
     onClearVerifySignupSuccess: (state) => {
       state.verifySignupSuccess = false;
+    },
+    onClearResetPassword: (state) => {
+      state.resetPasswordLoading = false;
+      state.resetPasswordSuccess = false;
+      state.resetPasswordError = "";
     },
     onClearPhoneChange: (state) => {
       state.phoneChange = null;
@@ -118,6 +132,10 @@ const authSlice = createSlice({
       state.forgotPasswordError = "";
       state.forgotPasswordSuccess = null;
 
+      state.resetPasswordLoading = false;
+      state.resetPasswordSuccess = false;
+      state.resetPasswordError = "";
+
       state.phoneChange = null;
       state.phoneCodeLoading = false;
       state.phoneCodeError = "";
@@ -137,11 +155,18 @@ const authSlice = createSlice({
       state.requestPinResetError = "";
       state.resetPinLoading = false;
       state.resetPinError = "";
+
+      state.businessStatus = null;
+      state.businessStatusLoading = false;
+      state.businessStatusLoaded = false;
+      state.businessStatusError = "";
     },
     onUpdateBusinessStatus: (state, action: PayloadAction<string>) => {
       if (state.currentUser?.business) {
         state.currentUser.business.status = action.payload;
       }
+      state.businessStatus = action.payload as BusinessStatusType;
+      state.businessStatusLoaded = true;
     },
     onClearUpdatePinSuccess: (state) => {
       state.updatePinSuccess = null;
@@ -265,6 +290,21 @@ const authSlice = createSlice({
           (action.payload as string) || "Failed to send reset email";
       })
 
+      .addCase(resetPassword.pending, (state) => {
+        state.resetPasswordLoading = true;
+        state.resetPasswordError = "";
+        state.resetPasswordSuccess = false;
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.resetPasswordLoading = false;
+        state.resetPasswordSuccess = true;
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.resetPasswordLoading = false;
+        state.resetPasswordError =
+          (action.payload as string) || "Failed to reset password";
+      })
+
       .addCase(requestPhoneChangeCode.pending, (state) => {
         state.phoneCodeLoading = true;
         state.phoneCodeError = "";
@@ -378,6 +418,21 @@ const authSlice = createSlice({
         state.resetPinLoading = false;
         state.resetPinError =
           (action.payload as string) || "Failed to reset PIN";
+      })
+
+      .addCase(fetchBusinessStatus.pending, (state) => {
+        state.businessStatusLoading = true;
+        state.businessStatusError = "";
+      })
+      .addCase(fetchBusinessStatus.fulfilled, (state, action) => {
+        state.businessStatusLoading = false;
+        state.businessStatusLoaded = true;
+        state.businessStatus = action.payload;
+      })
+      .addCase(fetchBusinessStatus.rejected, (state, action) => {
+        state.businessStatusLoading = false;
+        state.businessStatusError =
+          (action.payload as string) || "Failed to fetch business status";
       });
   },
 });
@@ -386,6 +441,7 @@ export const {
   onClearAccountCreationSuccess,
   onClearSignupChallenge,
   onClearVerifySignupSuccess,
+  onClearResetPassword,
   onClearPhoneChange,
   onClearPinReset,
   onToggleLandingHamburger,

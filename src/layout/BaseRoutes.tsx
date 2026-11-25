@@ -29,6 +29,7 @@ import AllCategories from "../pages/categories/AllCategories";
 import SingleMerchant from "../pages/manage-merchant/SingleMerchant";
 import ReceivePayments from "../merchant/ReceivePayments";
 import AuthVerify from "../pages/auth/AuthVerify";
+import ResetPassword from '../pages/auth/ResetPassword';
 import GoogleCallback from "../pages/auth/GoogleCallback";
 import WaysToEarnPage from "../customer/WaysToEarn";
 import OfflinePoints from "../pages/offline/OfflinePoints";
@@ -72,6 +73,7 @@ export default function BaseRoutes() {
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/auth/verify" element={<AuthVerify />} />
         <Route path="/auth/google/callback" element={<GoogleCallback />} />

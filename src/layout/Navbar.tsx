@@ -1,32 +1,40 @@
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import logo from "../assets/reech-single.png";
 import { onToggleMobileSidebar } from "../redux/auth/authReducer";
+import { fetchBusinessStatus } from "../redux/auth/authActions";
 
 import { toast } from "react-toastify";
 import VerifyBusinessDropdown from "../merchant/modal/VerifyBusinessDropdown";
 import ProfileDropdown from "./ProfileDropdown";
 
 const Navbar = () => {
+  const dispatch = useAppDispatch();
   const { pathname } = useLocation();
 
-  const { currentUser } = useAppSelector((state) => state.auth);
-
-  // console.log(currentUser);
+  const { currentUser, businessStatus, businessStatusLoaded } = useAppSelector(
+    (state) => state.auth,
+  );
 
   const displayPath = pathname.split("/")[1].replace("-", " ");
   const userName = `${currentUser?.firstName || ""} ${currentUser?.lastName || ""}`;
 
   const isBusinessAdmin = currentUser?.roles?.includes("BusinessAdmin");
-  const businessStatus = currentUser?.business?.status as
-    | "Pending"
-    | "Approved"
-    | "Rejected"
-    | undefined;
+
+  useEffect(() => {
+    if (isBusinessAdmin) {
+      dispatch(fetchBusinessStatus());
+    }
+  }, [dispatch, isBusinessAdmin]);
 
   const isPending = !!(isBusinessAdmin && businessStatus === "Pending");
   const showVerification = !!(isBusinessAdmin && businessStatus === "Rejected");
-  const showComplete = !!(isBusinessAdmin && !businessStatus);
+  const showComplete = !!(
+    isBusinessAdmin &&
+    businessStatusLoaded &&
+    !businessStatus
+  );
 
   const handleVerificationClick = () => {
     toast.info(
@@ -93,20 +101,18 @@ export default Navbar;
 
 export const MobileNavbar = () => {
   const dispatch = useAppDispatch();
-  const { toggleMobileSidebar, currentUser } = useAppSelector(
-    (state) => state.auth,
-  );
+  const { toggleMobileSidebar, currentUser, businessStatus, businessStatusLoaded } =
+    useAppSelector((state) => state.auth);
 
   const isBusinessAdmin = currentUser?.roles?.includes("BusinessAdmin");
-  const businessStatus = currentUser?.business?.status as
-    | "Pending"
-    | "Approved"
-    | "Rejected"
-    | undefined;
 
   const isPending = !!(isBusinessAdmin && businessStatus === "Pending");
   const showVerification = !!(isBusinessAdmin && businessStatus === "Rejected");
-  const showComplete = !!(isBusinessAdmin && !businessStatus);
+  const showComplete = !!(
+    isBusinessAdmin &&
+    businessStatusLoaded &&
+    !businessStatus
+  );
 
   const handleVerificationClick = () => {
     toast.info(

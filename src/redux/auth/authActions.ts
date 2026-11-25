@@ -2,7 +2,12 @@ import axios from "axios";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance, baseURL } from "../../components/api";
 import { toast } from "react-toastify";
-import type { SigninDataType, SignupDataType } from "./authTypes";
+import type {
+  BusinessStatusType,
+  ResetPasswordDataType,
+  SigninDataType,
+  SignupDataType,
+} from "./authTypes";
 import {
   clearUserSession,
   getActiveRole,
@@ -21,6 +26,25 @@ const extractErrorMessage = (error: any, fallback: string) =>
 
 const normalizeUsername = (value: string) =>
   value.trim().replace(/^@/, "").toLowerCase();
+
+const businessStatusMap: Record<number, BusinessStatusType> = {
+  0: "Pending",
+  1: "Approved",
+  2: "Rejected",
+};
+
+const normalizeBusinessStatus = (value: unknown): BusinessStatusType | null => {
+  if (typeof value === "number") {
+    return businessStatusMap[value] ?? null;
+  }
+  if (typeof value === "string") {
+    const match = Object.values(businessStatusMap).find(
+      (item) => item.toLowerCase() === value.trim().toLowerCase(),
+    );
+    return match ?? null;
+  }
+  return null;
+};
 
 export const createHolderAccount = createAsyncThunk(
   "auth/createAccount",
@@ -269,6 +293,36 @@ export const userAccountForgotPassword = createAsyncThunk(
         error?.message ||
         "Failed to send reset link";
 
+      toast.error(message);
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const resetPassword = createAsyncThunk(
+  "auth/resetPassword",
+  async (reqBody: ResetPasswordDataType, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(
+        `${baseURL}/auth/reset-password`,
+        reqBody,
+      );
+
+      if (response.data?.isSuccess || response.data?.statusCode === 200) {
+        toast.success(
+          "Your password has been reset. Login with your new password.",
+        );
+        return response.data?.data ?? true;
+      } else {
+        throw new Error(response.data?.message || "Failed to reset password");
+      }
+    } catch (error: any) {
+      console.log(error);
+      if (error?.message === "Network Error") {
+        toast.error("You are not connected to the internet.");
+        return rejectWithValue("Network error");
+      }
+      const message = extractErrorMessage(error, "Failed to reset password");
       toast.error(message);
       return rejectWithValue(message);
     }
@@ -525,6 +579,32 @@ export const resetUserPin = createAsyncThunk(
       const message = extractErrorMessage(error, "Failed to reset PIN");
       toast.error(message);
       return rejectWithValue(message);
+    }
+  },
+);
+
+export const fetchBusinessStatus = createAsyncThunk(
+  "auth/fetchBusinessStatus",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.get(
+        `${baseURL}/businesses/me/status`,
+      );
+
+      if (response.data?.isSuccess || response.data?.statusCode === 200) {
+        return normalizeBusinessStatus(response.data?.data?.status);
+      } else {
+        throw new Error(
+          response.data?.message || "Failed to fetch business status",
+        );
+      }
+    } catch (error: any) {
+      if (error?.response?.status === 404) {
+        return null;
+      }
+      return rejectWithValue(
+        extractErrorMessage(error, "Failed to fetch business status"),
+      );
     }
   },
 );

@@ -1,5 +1,7 @@
 import type { CountryProps, StakeholderProps } from "../../types";
 
+export type BusinessStatusType = "Pending" | "Approved" | "Rejected";
+
 export interface SignupDataType {
   data: any;
   url: string;
@@ -51,6 +53,9 @@ export interface StateType {
   forgotPasswordLoading: boolean;
   forgotPasswordSuccess: any;
   forgotPasswordError: string;
+  resetPasswordLoading: boolean;
+  resetPasswordSuccess: boolean;
+  resetPasswordError: string;
   phoneChange: PhoneChangeType | null;
   phoneCodeLoading: boolean;
   phoneCodeError: string;
@@ -68,6 +73,10 @@ export interface StateType {
   requestPinResetError: string;
   resetPinLoading: boolean;
   resetPinError: string;
+  businessStatus: BusinessStatusType | null;
+  businessStatusLoading: boolean;
+  businessStatusLoaded: boolean;
+  businessStatusError: string;
 }
 
 export interface SigninDataType {
@@ -95,4 +104,10 @@ export interface ResetUserPinDataType {
   challengeId: string;
   code: string;
   pin: string;
+}
+
+export interface ResetPasswordDataType {
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
 }
