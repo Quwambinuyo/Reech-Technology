@@ -23,7 +23,7 @@ const PartSix = () => {
 						</h2>
 
 						<p className="text-[#6C747D] sm:text-[17px] md:text-lg xl:text-[21px]">
-							Feel free to reach out to us if you have more questions for us.
+							Feel free to reech out to us if you have more questions for us.
 						</p>
 						<button className="text-white bg-primary-purple text-[15px] px-6 py-3 rounded-xl six-button flex items-center gap-2 font-semibold">
 							Contact Us <HiOutlineArrowLongRight color="#ABFF4F" size={28} />
